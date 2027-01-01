@@ -111,7 +111,7 @@ export function inkMaterial(src: THREE.Material, u: DissolveUniforms) {
   ink.onBeforeCompile = (shader, r) => {
     base.call(ink, shader, r)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aSmooth;')
+      .replace('#include <common>', '#include <common>\nattribute vec3 aSmooth;\nuniform float uInk;')
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = aSmooth;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         #ifdef USE_SKINNING
@@ -121,7 +121,7 @@ export function inkMaterial(src: THREE.Material, u: DissolveUniforms) {
         #endif
         iN = normalize(iN);
         iN.z = -.1;
-        mvPosition.xyz += normalize(iN) * clamp(-mvPosition.z / projectionMatrix[1][1] * .0014, .0007, .0032);
+        mvPosition.xyz += normalize(iN) * clamp(-mvPosition.z / projectionMatrix[1][1] * uInk * .0014, .0007, .0032);
         gl_Position = projectionMatrix * mvPosition;`)
   }
   ink.customProgramCacheKey = () => 'ink'

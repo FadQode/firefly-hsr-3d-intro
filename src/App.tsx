@@ -3,7 +3,6 @@ import { ExperienceCanvas } from './components/experience/ExperienceCanvas'
 import { ClosingSection, DualitySection, FireflySection, GallerySection, HeroSection, SAMSection, StorySection } from './components/sections/Sections'
 import { Hud, LoadingScreen, Navigation } from './components/ui/Chrome'
 import { ExploreBar } from './components/ui/ModelControls'
-import { DropZone } from './components/ui/ModelPicker'
 import { GIRL, STORY } from './config/story'
 import { device } from './hooks/useDeviceCapabilities'
 import { useScrollProgress } from './hooks/useScrollProgress'
@@ -49,7 +48,6 @@ function Experience() {
         <ClosingSection />
       </main>
       <ExploreBar />
-      <DropZone />
       <LoadingScreen />
     </>
   )

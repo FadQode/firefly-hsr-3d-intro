@@ -8,8 +8,8 @@ import { device } from '../../hooks/useDeviceCapabilities'
 import { live, useStore, zoomBy } from '../../hooks/useCharacterState'
 import { ensureModel } from '../../lib/assetRegistry'
 import { canZoom } from '../../lib/director'
-import { setRenderer } from '../../lib/modelLoader'
 import { onBody, onHead, pat, poke, salute, stroke } from '../../lib/reactions'
+import { stage } from '../../lib/stage'
 import { CameraController } from './CameraController'
 import { CharacterPass, StarRailTone } from './CharacterPass'
 import { FireflyModel, SAMModel } from './CharacterViewer'
@@ -154,7 +154,7 @@ export function ExperienceCanvas() {
         frameloop={paused ? 'never' : 'always'}
         camera={{ position: [1, 1, 4.6], fov: 32, near: 0.1, far: 120 }}
         gl={{ antialias: !fx, powerPreference: 'high-performance', stencil: false }}
-        onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; setRenderer(gl); void ensureModel('firefly') }}
+        onCreated={({ gl, camera }) => { gl.toneMapping = THREE.NeutralToneMapping; Object.assign(stage, { gl, camera }); void ensureModel('firefly') }}
       >
         <PerformanceMonitor
           bounds={() => [42, 58]}

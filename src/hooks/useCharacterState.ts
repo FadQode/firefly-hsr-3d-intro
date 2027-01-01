@@ -78,10 +78,13 @@ export const live = {
   pitch: 0,
   zoom: 1,
   dragging: false,
+  /** True while "Reset view" turns the character back to the front. */
+  homing: false,
 }
 
 export const resetView = () => {
-  live.yaw = ((live.yaw + Math.PI) % (Math.PI * 2)) - Math.PI
+  live.yaw -= Math.PI * 2 * Math.round(live.yaw / (Math.PI * 2))
+  live.homing = true
   live.yawVel = 0
   live.pitch = 0
   live.zoom = 1

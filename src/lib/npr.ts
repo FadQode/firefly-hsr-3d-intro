@@ -21,6 +21,8 @@ export const N = {
   /** cot(fov / 2), so widths stay the same on screen at any lens. */
   uLens: { value: 3.5 },
   uPass: { value: 0 },
+  /** Weight of the ink line. Only tools/film.mjs changes it, to draw at other frame sizes. */
+  uInk: { value: 1 },
 }
 
 export interface HeadUniforms {

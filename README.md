@@ -1,6 +1,6 @@
 # Firefly: Beyond the Shell
 
-A scrolling 3D fan showcase for Firefly and SAM. The site supplies the worlds, camera, light, effects, sound and controls. You supply the two character models.
+A scrolling 3D fan showcase for Firefly and SAM. The site supplies the worlds, camera, light, effects, sound and controls. Both characters are in it from the start.
 
 Live: https://fadqode.github.io/firefly-hsr-3d-intro/
 
@@ -13,22 +13,21 @@ bun run build    # type check and production build
 bun run deploy   # publish the last commit to GitHub Pages, without model files
 ```
 
-## Add your models
+## The characters
 
-**On the page:** drop a file on the window. The left half places Firefly and the right half places SAM. You can also use the button in each empty slot. Dropped models are saved in that browser (IndexedDB) and are never uploaded.
+Visitors see Firefly and SAM straight away, with nothing to add. There are two versions of them:
 
-**In the project:** save them as `public/models/firefly.glb` and `public/models/sam.glb`. They load automatically and are ignored by git.
-
-| Format | Notes |
+| Where | What is shown |
 | --- | --- |
-| GLB, VRM | Best choice. One file. Draco, Meshopt and KTX2 are supported. |
-| GLTF | Select or drop the `.gltf`, `.bin` and textures together. |
-| FBX | Select or drop it with its textures, or drop the whole folder. |
-| PMX, BLEND | Open in Blender and export as GLB first. |
+| The built site | Loops and turnarounds in `public/film`, standing in the live 3D world. They can be posed, turned, patted and saluted. |
+| `bun run dev` | The 3D models, when `public/models/firefly-posed.glb` and `sam-posed.glb` exist. Otherwise the same as the built site. Add `?film` to the address to see what visitors see. |
 
-Models are scaled, centred and lit for you. Animations in the file are listed in the gallery. Without any, the arms are lowered from a T-pose and breathing, gaze and hair or cloth movement are added to the skeleton.
+The model files are ignored by git and never published. After changing a model, a pose or a camera shot, film the characters again while `bun run dev` is running. This needs Edge or Chrome:
 
-Check the license on the page you download from. Being downloadable does not always mean it can be republished, so read it before you host the site publicly.
+```bash
+node tools/film.mjs                  # everything, about 4 minutes
+node tools/film.mjs firefly/Wave     # one pose
+```
 
 ## Adjust things
 
@@ -61,9 +60,8 @@ Joint positions are measured for these two models, so other files would need new
 
 - Code: GPL-3.0, see `LICENSE`. It does not cover the characters or any model you add.
 - Firefly and SAM belong to HoYoverse. This is an unofficial fan project.
-- No character models, game art, music or voice lines are included.
+- No character model files, music or voice lines are included. `public/film` holds pictures rendered from the models.
 - 3D models: original characters by HoYoverse. The GLB files were shared by an artist whose preview pictures are signed with a white dripping skull. No name came with them; add it to `MODELS` in `src/config/assets.ts` when you know it. Skeletons, poses and expressions were added for this project.
-- Model credits embedded in a GLB appear in the page footer. Otherwise add them in `src/config/assets.ts`.
 - Environments, shaders and synthesised sound were written for this project.
 - Typeface: Archivo, SIL Open Font License.
 - Decoders in `public/decoders` come from three.js: Draco (Apache 2.0) and Basis Universal (Apache 2.0).

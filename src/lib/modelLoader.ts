@@ -10,14 +10,19 @@ import { applyDissolve, createDissolve, inkMaterial, passMaterial, type Dissolve
 import { addSmoothNormals, DEPTH_LAYER, EYE_LAYER } from './npr'
 import { CharacterAnimator } from './animationManager'
 import { FaceController } from './faceController'
+import { stage } from './stage'
 
 export interface LoadedModel {
   root: THREE.Group
-  animator: CharacterAnimator
-  face: FaceController
+  animator: Pick<CharacterAnimator, 'idle' | 'bones' | 'play' | 'update' | 'findBone' | 'dispose'>
+  face: Pick<FaceController, 'ready' | 'update'>
   clips: string[]
   dissolve: DissolveUniforms
   credit?: Credit
+  /** Pictures of the character instead of a mesh, see filmed.ts. */
+  filmed?: boolean
+  /** Called while the character is out of sight. */
+  rest?: () => void
   triangles: number
   /** Tells the face and hair shading where the head is and which way it points. */
   trackHead: () => void
@@ -27,14 +32,11 @@ export interface LoadedModel {
 const MAIN = /\.(glb|gltf|vrm|fbx)$/i
 const base = (p: string) => decodeURIComponent(p).split(/[\\/]/).pop()!.toLowerCase()
 
-let renderer: THREE.WebGLRenderer | null = null
-export const setRenderer = (r: THREE.WebGLRenderer) => { renderer = r }
-
 function gltfLoader(manager: THREE.LoadingManager) {
   const loader = new GLTFLoader(manager)
   loader.setDRACOLoader(new DRACOLoader().setDecoderPath(`${import.meta.env.BASE_URL}decoders/draco/`))
   loader.setMeshoptDecoder(MeshoptDecoder)
-  if (renderer) loader.setKTX2Loader(new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}decoders/basis/`).detectSupport(renderer))
+  if (stage.gl) loader.setKTX2Loader(new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}decoders/basis/`).detectSupport(stage.gl))
   return loader
 }
 

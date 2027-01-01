@@ -17,7 +17,7 @@ export function CharacterPass() {
 
   useFrame(({ gl, scene, camera }) => {
     const { models } = useStore.getState()
-    const seen = (['firefly', 'sam'] as const).some((s) => models[s].model && live.present[s] > 0.015)
+    const seen = (['firefly', 'sam'] as const).some((s) => models[s].model && !models[s].model.filmed && live.present[s] > 0.015)
     N.uPass.value = seen ? 1 : 0
     if (!seen) return
     gl.getDrawingBufferSize(N.uPixel.value)

@@ -1,8 +1,7 @@
 import * as THREE from 'three'
-import { CHARACTERS, SLOTS } from '../../config/characters'
+import { CHARACTERS } from '../../config/characters'
 import { useStore } from '../../hooks/useCharacterState'
 import { blip } from '../../lib/audio'
-import { ModelPicker } from '../ui/ModelPicker'
 
 /** DOM elements that follow points in the scene. The scene moves them, React only draws them. */
 const els = new Map<string, HTMLElement>()
@@ -21,13 +20,10 @@ export function movePin(id: string, world: THREE.Vector3, camera: THREE.Camera, 
 }
 
 export function Pins() {
-  const firefly = useStore((s) => !!s.models.firefly.model)
   const sam = useStore((s) => !!s.models.sam.model)
   const active = useStore((s) => s.hotspot)
-  const has = { firefly, sam }
   return (
     <div className="pins">
-      {SLOTS.map((slot) => !has[slot] && <div key={slot} ref={ref(`slot-${slot}`)} className="pin"><ModelPicker slot={slot} /></div>)}
       {sam && CHARACTERS.sam.hotspots.map((h) => (
         <div key={h.id} ref={ref(`spot-${h.id}`)} className="pin">
           <button className="hotspot" aria-label={h.label} aria-pressed={active === h.id}

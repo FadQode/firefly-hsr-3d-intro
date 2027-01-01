@@ -22,8 +22,8 @@ const MODELS: Credit = {
 }
 
 /**
- * Files placed here load automatically. Models dropped onto the page take priority
- * and are remembered in this browser only.
+ * The 3D models that `bun run dev` shows. They stay on this computer: the built site uses
+ * the loops and turnarounds in public/film, filmed from these by tools/film.mjs.
  *
  * Credits embedded in a GLB (Sketchfab does this) are read automatically.
  * Fill `credit` in only when the file carries none.

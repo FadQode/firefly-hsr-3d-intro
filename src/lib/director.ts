@@ -62,7 +62,12 @@ export function direct(dt: number) {
   live.pulse = THREE.MathUtils.damp(live.pulse, 0, 2.2, dt)
   tickReactions(dt)
 
-  if (!live.dragging) {
+  if (live.dragging) live.homing = false
+  else {
+    if (live.homing) {
+      live.yaw = THREE.MathUtils.damp(live.yaw, 0, 5, dt)
+      if (Math.abs(live.yaw) < 0.005) { live.yaw = 0; live.homing = false }
+    }
     live.yaw += live.yawVel * dt
     live.yawVel = THREE.MathUtils.damp(live.yawVel, 0, 3, dt)
     // Outside the viewer sections she always turns back to face the visitor.

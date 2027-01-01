@@ -85,13 +85,6 @@ main button, main a, main select { pointer-events: auto; }
 .ctl.act::before { content: ''; display: inline-block; width: 0.45em; height: 0.45em; margin-right: 0.55em; border-radius: 50%; background: var(--accent); vertical-align: 0.1em; }
 .ctl:disabled { opacity: 0.4; cursor: default; }
 
-.pick {
-  font: inherit; font-size: 0.9375rem; line-height: 1.2; white-space: nowrap; color: var(--ink);
-  padding: 0.8rem 1.3rem; border: 1px solid var(--ink); background: rgb(var(--scrim) / 0.72);
-  transition: background 0.25s, color 0.25s;
-}
-.pick:hover { background: var(--ink); color: rgb(var(--scrim)); }
-
 .hotspot {
   display: block; position: relative; width: 2.75rem; height: 2.75rem; border: 0; background: none;
 }

@@ -8,12 +8,9 @@ import { dualWeight } from '../../lib/director'
 import { OUT, U } from '../../lib/glsl'
 import { glow, pat, touch } from '../../lib/reactions'
 import { InteractiveHotspots } from './InteractiveHotspots'
-import { movePin } from './Pins'
 
-/** Marks a slot with no model yet: a shaft of light where the character will stand. */
+/** A shaft of light where the character will stand, while they load. */
 function EmptySlot({ slot }: { slot: Slot }) {
-  const mesh = useRef<THREE.Mesh>(null!)
-  const at = useMemo(() => new THREE.Vector3(), [])
   const h = CHARACTERS[slot].height
   const mat = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { ...U, uO: { value: 0 }, uC: { value: slot === 'sam' ? new THREE.Color(2, 0.6, 0.12) : new THREE.Color(1.1, 1.15, 0.7) } },
@@ -23,13 +20,9 @@ function EmptySlot({ slot }: { slot: Slot }) {
     void main(){ float s = .5+.5*sin(vUv.x*50.+sin(uTime*.4+vUv.x*12.)*3.); float a = pow(clamp(1.-vUv.y,0.,1.),2.6)*(.03+.14*s*s) + smoothstep(.01,.0,vUv.y)*1.1;
       gl_FragColor = vec4(uC*a*uO, 1.); ${OUT} }`,
   }), [slot])
-  useFrame(({ camera, size }) => {
-    const o = live.present[slot]
-    mat.uniforms.uO.value = o
-    movePin(`slot-${slot}`, mesh.current.getWorldPosition(at), camera, size, THREE.MathUtils.smoothstep(o, 0.55, 1))
-  })
+  useFrame(() => { mat.uniforms.uO.value = live.present[slot] })
   return (
-    <mesh ref={mesh} material={mat} position-y={h / 2}><cylinderGeometry args={[0.6, 0.42, h, 64, 1, true]} /></mesh>
+    <mesh material={mat} position-y={h / 2}><cylinderGeometry args={[0.6, 0.42, h, 64, 1, true]} /></mesh>
   )
 }
 
@@ -68,7 +61,7 @@ function Character({ slot }: { slot: Slot }) {
     }
     if (!model) return
     model.dissolve.uReveal.value = present
-    if (!g.visible) return
+    if (!g.visible) return model.rest?.()
     const calm = device.reducedMotion
     model.animator.update(dt, live.dragging ? { x: 0, y: 0 } : live.pointer, 1 + live.mix * 0.6 + live.pulse * 3, calm, slot === 'firefly' ? pat : undefined)
     model.trackHead()

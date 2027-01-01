@@ -3,10 +3,8 @@ import { CHARACTERS, clipFor, SLOTS, type Slot } from '../../config/characters'
 import { EXPRESSIONS, type Mood } from '../../config/expressions'
 import { ANGLES } from '../../config/shots'
 import { live, resetView, useStore, zoomBy, type World } from '../../hooks/useCharacterState'
-import { removeModel } from '../../lib/assetRegistry'
 import { blip, whoosh } from '../../lib/audio'
 import { patOnce, salute, stopReaction } from '../../lib/reactions'
-import { ModelPicker } from './ModelPicker'
 
 export function CharacterSwitcher() {
   const dual = useStore((s) => s.dual)
@@ -105,7 +103,6 @@ function Zoom() {
 export function GalleryControls() {
   const slot = useStore((s) => s.gallery)
   const world = useStore((s) => s.galleryWorld)
-  const status = useStore((s) => s.models[slot].status)
   const set = useStore((s) => s.set)
   return (
     <div className="flex w-full flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -124,8 +121,6 @@ export function GalleryControls() {
       <div className="flex flex-wrap items-center gap-x-5">
         <Zoom />
         <button className="ctl" onClick={() => void setExplore(true)}>Fullscreen</button>
-        {status === 'ready' && <ModelPicker slot={slot} compact />}
-        {status === 'ready' && <button className="ctl" onClick={() => void removeModel(slot)}>Remove</button>}
       </div>
       </div>
       <div className="md:w-[36vw]"><TouchButton slot={slot} /><ClipList slot={slot} /><FaceList slot={slot} /></div>
