@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+/* One typeface, two bodies: drawn thin and wide for her, heavy and compressed for the armor. */
+:root {
+  --mix: 0;
+  --ink: #06231f;
+  --soft: #0b302a;
+  --accent: #b23f63;
+  --line: rgb(13 53 47 / 0.3);
+  --scrim: 196 222 203;
+  --width: 118%;
+  --weight: 300;
+}
+[data-world='forge'] {
+  --ink: #f4eee6;
+  --soft: #cdbfb1;
+  --accent: #ff8b3d;
+  --line: rgb(244 238 230 / 0.28);
+  --scrim: 14 8 6;
+  --width: 82%;
+  --weight: 560;
+}
+
+html { background: #7fae99; }
+html[data-world='forge'] { background: #0b0706; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+  transition: color 0.7s;
+}
+::selection { background: var(--accent); color: #fff; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.stage { position: fixed; inset: 0; z-index: 0; }
+.stage canvas { cursor: grab; }
+.stage[data-touch] canvas { cursor: pointer; }
+.stage[data-drag] canvas { cursor: grabbing; }
+
+.pins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pin { position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; }
+.pin button { pointer-events: auto; }
+
+main { position: relative; z-index: 10; pointer-events: none; }
+main button, main a, main select { pointer-events: auto; }
+.panel {
+  position: sticky; top: 0; height: 100svh; box-sizing: border-box;
+  padding: 6.5rem clamp(1.25rem, 5vw, 5.5rem) clamp(2.5rem, 6vh, 4.5rem);
+}
+
+.her { font-stretch: 125%; font-weight: 200; letter-spacing: -0.015em; line-height: 0.95; }
+.armor { font-stretch: 62%; font-weight: 860; letter-spacing: -0.01em; line-height: 0.82; }
+.head {
+  font-stretch: var(--width); font-weight: var(--weight); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance;
+  font-size: clamp(2rem, 4.3vw, 4.2rem);
+  transition: font-stretch 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), font-weight 0.8s;
+}
+[data-world='meadow'] .panel:not(.low) .copy { text-shadow: 0 0 14px rgb(214 236 214 / 0.55); font-weight: 480; }
+.copy { color: var(--soft); max-width: 27rem; text-wrap: pretty; transition: color 0.7s; }
+
+/* Text buttons, used for every small control. */
+.ctl {
+  font-size: 0.9375rem; line-height: 1; padding: 0.7rem 0.1rem; color: var(--soft); background: none; border: 0;
+  border-bottom: 1px solid transparent; transition: color 0.25s, border-color 0.25s;
+}
+.ctl:hover { color: var(--ink); }
+.ctl[aria-pressed='true'], .ctl[aria-current='true'] { color: var(--ink); border-color: var(--accent); }
+/* The gallery has the most controls, so the grass behind them darkens. */
+@media (min-width: 768px) {
+  #gallery .panel { background: linear-gradient(to top, rgb(4 30 22 / 0.62), rgb(4 30 22 / 0.34) 24%, transparent 46%); }
+  [data-world='forge'] #gallery .panel { background: none; }
+}
+/* Names a row of controls. */
+.tag { font-size: 0.9375rem; line-height: 1; padding: 0.7rem 0.1rem; min-width: 2.6rem; color: var(--soft); opacity: 0.75; }
+/* Something that happens, rather than something that stays chosen. */
+.ctl.act { color: var(--ink); font-weight: 620; }
+.ctl.act::before { content: ''; display: inline-block; width: 0.45em; height: 0.45em; margin-right: 0.55em; border-radius: 50%; background: var(--accent); vertical-align: 0.1em; }
+.ctl:disabled { opacity: 0.4; cursor: default; }
+
+.pick {
+  font: inherit; font-size: 0.9375rem; line-height: 1.2; white-space: nowrap; color: var(--ink);
+  padding: 0.8rem 1.3rem; border: 1px solid var(--ink); background: rgb(var(--scrim) / 0.72);
+  transition: background 0.25s, color 0.25s;
+}
+.pick:hover { background: var(--ink); color: rgb(var(--scrim)); }
+
+.hotspot {
+  display: block; position: relative; width: 2.75rem; height: 2.75rem; border: 0; background: none;
+}
+.hotspot::before, .hotspot::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; }
+.hotspot::before { width: 0.6rem; height: 0.6rem; background: #ffd9b8; box-shadow: 0 0 14px 4px #ff7a26; }
+.hotspot::after { width: 1.7rem; height: 1.7rem; border: 1px solid #ffb27a; opacity: 0.75; transition: transform 0.35s; }
+.hotspot:hover::after, .hotspot[aria-pressed='true']::after { transform: scale(1.4); opacity: 1; }
+
+/* The switch between them. The knob crosses, and each name keeps its own voice. */
+.switch { display: flex; align-items: center; gap: clamp(0.9rem, 2.4vw, 2rem); background: none; border: 0; color: inherit; }
+.switch .her, .switch .armor { font-size: clamp(1.35rem, 3vw, 2.4rem); opacity: 0.42; transition: opacity 0.5s; }
+.switch .on { opacity: 1; }
+.track { position: relative; width: clamp(5rem, 13vw, 10rem); height: 1.75rem; }
+.track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--ink); opacity: 0.5; }
+.knob {
+  position: absolute; top: 50%; left: 0; width: 1.5rem; height: 1.5rem; margin-top: -0.75rem; border-radius: 50%;
+  background: #ffe27a; box-shadow: 0 0 22px 5px rgb(255 214 96 / 0.75);
+  transition: left 0.9s cubic-bezier(0.7, 0, 0.2, 1), background 0.9s, box-shadow 0.9s;
+}
+.switch[aria-checked='true'] .knob { left: calc(100% - 1.5rem); background: #ff6d1f; box-shadow: 0 0 26px 7px rgb(255 96 24 / 0.8); }
+
+/* Targeting frame that assembles with the armor. */
+.hud { position: fixed; inset: clamp(0.9rem, 2.2vw, 1.8rem); z-index: 6; pointer-events: none; color: #ffb27a; }
+.hud i { position: absolute; width: 2.6rem; height: 2.6rem; border: 0 solid currentColor; }
+.hud i:nth-of-type(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.hud i:nth-of-type(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.hud i:nth-of-type(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.hud i:nth-of-type(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+/* Lower screen text sits on dark grass, so it turns light there even in the bright world. */
+.low {
+  --ink: #fbfff0; --soft: #e3f0d8; --accent: #ffd866;
+  color: var(--ink); text-shadow: 0 0 22px rgb(4 34 24 / 0.6), 0 1px 3px rgb(4 34 24 / 0.45);
+}
+[data-world='forge'] .low { --ink: #f4eee6; --soft: #dccfc2; --accent: #ff8b3d; }
+
+.scrim { display: none; }
+.is-exploring main, .is-exploring .hud { visibility: hidden !important; }
+.is-exploring main .panel { visibility: hidden !important; }
+
+@media (max-width: 767px), (max-aspect-ratio: 17/20) {
+  body { font-size: 1rem; }
+  .panel { padding-top: 4.5rem; padding-bottom: max(1.75rem, env(safe-area-inset-bottom)); }
+  /* Text sits under the character, so give it ground to read against. */
+  .scrim {
+    display: block; position: fixed; inset: auto 0 0; height: 58svh; z-index: 5; pointer-events: none;
+    background: linear-gradient(to top, rgb(var(--scrim) / 0.94) 38%, rgb(var(--scrim) / 0.7) 62%, rgb(var(--scrim) / 0));
+  }
+  .is-exploring .scrim { display: none; }
+  [data-world='meadow'] .low { --ink: #0d352f; --soft: #24564c; --accent: #b23f63; text-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

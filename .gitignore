@@ -1,0 +1,5 @@
+node_modules
+dist
+*.log
+# Character models are yours and stay out of the repository.
+public/models/*
